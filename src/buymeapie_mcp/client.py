@@ -1,10 +1,11 @@
 import os
 import requests
+from mcp.server.mcpserver.exceptions import ToolError
 
 _BASE_URL = "https://app.buymeapie.com"
 
 
-class BuyMeAPieError(Exception):
+class BuyMeAPieError(ToolError):
     pass
 
 

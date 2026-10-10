@@ -1,7 +1,7 @@
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from buymeapie_mcp.client import BuyMeAPieClient, BuyMeAPieError
 
-mcp = FastMCP("buymeapie")
+mcp = MCPServer("buymeapie")
 _client: BuyMeAPieClient | None = None
 
 
