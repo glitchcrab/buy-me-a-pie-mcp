@@ -58,10 +58,10 @@ class BuyMeAPieClient:
             json={"items_not_purchased": 0, "items_purchased": 0, "name": name},
         )
 
-    def delete_list(self, list_id: int) -> dict:
+    def delete_list(self, list_id: str) -> dict:
         return self._request("delete", f"lists/{list_id}")
 
-    def rename_list(self, list_id: int, name: str, emails: list[str] | None = None) -> dict:
+    def rename_list(self, list_id: str, name: str, emails: list[str] | None = None) -> dict:
         return self._request(
             "put",
             f"lists/{list_id}",
@@ -70,10 +70,10 @@ class BuyMeAPieClient:
 
     # Items
 
-    def get_items(self, list_id: int) -> list[dict]:
+    def get_items(self, list_id: str) -> list[dict]:
         return self._request("get", f"lists/{list_id}/items")
 
-    def add_item(self, list_id: int, name: str, amount: str = "") -> dict:
+    def add_item(self, list_id: str, name: str, amount: str = "") -> dict:
         return self._request(
             "post",
             f"lists/{list_id}/items",
@@ -82,8 +82,8 @@ class BuyMeAPieClient:
 
     def update_item(
         self,
-        list_id: int,
-        item_id: int,
+        list_id: str,
+        item_id: str,
         *,
         name: str,
         amount: str,
@@ -95,5 +95,5 @@ class BuyMeAPieClient:
             json={"title": name, "amount": amount, "is_purchased": is_purchased},
         )
 
-    def delete_item(self, list_id: int, item_id: int) -> dict:
+    def delete_item(self, list_id: str, item_id: str) -> dict:
         return self._request("delete", f"lists/{list_id}/items/{item_id}")

@@ -28,11 +28,11 @@ def list_shopping_lists() -> list[dict]:
 
 
 @mcp.tool()
-def get_list_items(list_id: int) -> list[dict]:
+def get_list_items(list_id: str) -> list[dict]:
     """Return all items in the given shopping list.
 
     Args:
-        list_id: The numeric ID of the shopping list.
+        list_id: The ID of the shopping list.
     """
     items = _get_client().get_items(list_id)
     return [
@@ -40,9 +40,10 @@ def get_list_items(list_id: int) -> list[dict]:
             "id": item["id"],
             "name": item["title"],
             "amount": item.get("amount", ""),
-            "purchased": item.get("is_purchased", False) or item.get("deleted", False),
+            "purchased": item.get("is_purchased", False),
         }
         for item in items
+        if not item.get("deleted", False)
     ]
 
 
@@ -58,22 +59,22 @@ def create_list(name: str) -> dict:
 
 
 @mcp.tool()
-def delete_list(list_id: int) -> str:
+def delete_list(list_id: str) -> str:
     """Delete a shopping list.
 
     Args:
-        list_id: The numeric ID of the list to delete.
+        list_id: The ID of the list to delete.
     """
     _get_client().delete_list(list_id)
     return f"List {list_id} deleted."
 
 
 @mcp.tool()
-def rename_list(list_id: int, name: str) -> dict:
+def rename_list(list_id: str, name: str) -> dict:
     """Rename an existing shopping list.
 
     Args:
-        list_id: The numeric ID of the list.
+        list_id: The ID of the list.
         name: New name for the list.
     """
     result = _get_client().rename_list(list_id, name)
@@ -81,11 +82,11 @@ def rename_list(list_id: int, name: str) -> dict:
 
 
 @mcp.tool()
-def add_item(list_id: int, name: str, amount: str = "") -> dict:
+def add_item(list_id: str, name: str, amount: str = "") -> dict:
     """Add an item to a shopping list.
 
     Args:
-        list_id: The numeric ID of the shopping list.
+        list_id: The ID of the shopping list.
         name: Name of the item to add.
         amount: Optional amount or quantity (e.g. "2", "500g").
     """
@@ -99,16 +100,16 @@ def add_item(list_id: int, name: str, amount: str = "") -> dict:
 
 
 @mcp.tool()
-def mark_item_purchased(list_id: int, item_id: int) -> str:
+def mark_item_purchased(list_id: str, item_id: str) -> str:
     """Mark an item in a shopping list as purchased.
 
     Args:
-        list_id: The numeric ID of the shopping list.
-        item_id: The numeric ID of the item.
+        list_id: The ID of the shopping list.
+        item_id: The ID of the item.
     """
     client = _get_client()
     items = client.get_items(list_id)
-    item = next((i for i in items if i["id"] == item_id), None)
+    item = next((i for i in items if i["id"] == item_id and not i.get("deleted", False)), None)
     if item is None:
         raise BuyMeAPieError(f"Item {item_id} not found in list {list_id}")
     client.update_item(
@@ -122,17 +123,17 @@ def mark_item_purchased(list_id: int, item_id: int) -> str:
 
 
 @mcp.tool()
-def update_item_amount(list_id: int, item_id: int, amount: str) -> dict:
+def update_item_amount(list_id: str, item_id: str, amount: str) -> dict:
     """Update the amount of an item in a shopping list.
 
     Args:
-        list_id: The numeric ID of the shopping list.
-        item_id: The numeric ID of the item.
+        list_id: The ID of the shopping list.
+        item_id: The ID of the item.
         amount: New amount string (e.g. "3", "1kg").
     """
     client = _get_client()
     items = client.get_items(list_id)
-    item = next((i for i in items if i["id"] == item_id), None)
+    item = next((i for i in items if i["id"] == item_id and not i.get("deleted", False)), None)
     if item is None:
         raise BuyMeAPieError(f"Item {item_id} not found in list {list_id}")
     result = client.update_item(
@@ -151,12 +152,12 @@ def update_item_amount(list_id: int, item_id: int, amount: str) -> dict:
 
 
 @mcp.tool()
-def delete_item(list_id: int, item_id: int) -> str:
+def delete_item(list_id: str, item_id: str) -> str:
     """Delete an item from a shopping list.
 
     Args:
-        list_id: The numeric ID of the shopping list.
-        item_id: The numeric ID of the item.
+        list_id: The ID of the shopping list.
+        item_id: The ID of the item.
     """
     _get_client().delete_item(list_id, item_id)
     return f"Item {item_id} deleted from list {list_id}."
